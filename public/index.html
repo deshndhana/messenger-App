@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messenger - Chat Offline</title>
+  
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Background decorative blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-container" id="appContainer">
+    
+    <!-- SIDEBAR: Rooms & Users -->
+    <aside class="sidebar" id="sidebar">
+      
+      <!-- Sidebar Header (My Profile) -->
+      <div class="sidebar-header">
+        <div class="user-profile" id="openProfileBtn">
+          <div class="avatar-container">
+            <img id="myAvatar" src="" alt="My Avatar">
+            <span class="status-badge online"></span>
+          </div>
+          <div class="user-info">
+            <h3 id="myUsername">User Name</h3>
+            <p><i class="fa-solid fa-wifi"></i> Offline Local</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <button class="icon-btn" id="infoBtn" title="Network Info">
+            <i class="fa-solid fa-circle-info"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Area -->
+      <div class="search-bar">
+        <div class="search-input-wrapper">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchUsers" placeholder="Search chat/users...">
+        </div>
+      </div>
+
+      <!-- Tab Selectors (Rooms / Active Users) -->
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" id="tabRoomsBtn">
+          <i class="fa-solid fa-users"></i> Rooms
+        </button>
+        <button class="tab-btn" id="tabUsersBtn">
+          <i class="fa-solid fa-user-astronaut"></i> Active (<span id="activeUserCount">0</span>)
+        </button>
+      </div>
+
+      <!-- List Container -->
+      <div class="list-container">
+        <!-- Rooms List -->
+        <div class="list-section active" id="roomsListSection">
+          <div class="list-item active" data-room="lobby">
+            <div class="item-icon room-icon">
+              <i class="fa-solid fa-comments"></i>
+            </div>
+            <div class="item-details">
+              <div class="item-header">
+                <h4>General Lobby (#lobby)</h4>
+                <span class="item-time" id="lobbyTime">--:--</span>
+              </div>
+              <p class="item-preview" id="lobbyPreview">Public conversation room</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Users List -->
+        <div class="list-section" id="usersListSection">
+          <!-- Populated dynamically via JS -->
+          <div class="empty-list-msg">No active users connected yet.</div>
+        </div>
+      </div>
+
+      <!-- Host Info / Network Card -->
+      <div class="network-card">
+        <div class="network-card-header">
+          <span class="badge"><i class="fa-solid fa-network-wired"></i> Offline Mode</span>
+        </div>
+        <p>Share this connection URL with others to join:</p>
+        <div class="ip-address-display">
+          <code id="hostIpUrl">http://checking-ip...</code>
+          <button class="copy-btn" id="copyIpBtn" title="Copy URL">
+            <i class="fa-solid fa-copy"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CHAT INTERFACE -->
+    <main class="chat-area" id="chatArea">
+      
+      <!-- No Chat Selected Placeholder -->
+      <div class="no-chat-selected" id="noChatPlaceholder">
+        <div class="placeholder-content">
+          <div class="logo-animation">
+            <i class="fa-solid fa-comments-dollar"></i>
+          </div>
+          <h2>Messenger</h2>
+          <p>Chat with anyone on the same Wi-Fi network completely offline without requiring internet.</p>
+          <div class="features-grid">
+            <div class="feature-card"><i class="fa-solid fa-bolt"></i> <span>Super Fast</span></div>
+            <div class="feature-card"><i class="fa-solid fa-microphone"></i> <span>Voice Notes</span></div>
+            <div class="feature-card"><i class="fa-solid fa-images"></i> <span>Images & Files</span></div>
+            <div class="feature-card"><i class="fa-solid fa-language"></i> <span>Sinhala Typing</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Chat Window -->
+      <div class="chat-window hidden" id="chatWindow">
+        <!-- Chat Header -->
+        <header class="chat-header">
+          <!-- Back button for mobile view -->
+          <button class="icon-btn back-btn" id="backBtn">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          
+          <div class="chat-header-info">
+            <div class="chat-header-icon" id="chatHeaderIcon">
+              <i class="fa-solid fa-comments"></i>
+            </div>
+            <div>
+              <h3 id="chatTitle">General Lobby</h3>
+              <p id="chatSubTitle">Active Members</p>
+            </div>
+          </div>
+          
+          <div class="chat-header-actions">
+            <!-- Add future call feature icons if desired -->
+            <button class="icon-btn" id="clearChatBtn" title="Clear Chat">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- Message Box (Scrollable) -->
+        <div class="messages-container" id="messagesContainer">
+          <!-- Dynamic messages will appear here -->
+        </div>
+
+        <!-- Typing status indicator -->
+        <div class="typing-indicator-wrapper" id="typingIndicatorWrapper">
+          <span class="typing-text" id="typingIndicatorText">Someone is typing...</span>
+          <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+
+        <!-- Chat Input Controls Bar -->
+        <footer class="chat-footer">
+          <!-- WhatsApp style input container -->
+          <div class="whatsapp-input-container">
+            <!-- Emoji Button -->
+            <div class="footer-btn-wrapper">
+              <button class="icon-btn" id="emojiBtn" title="Emoji">
+                <i class="fa-regular fa-face-smile"></i>
+              </button>
+              <div class="emoji-picker" id="emojiPicker">
+                <!-- Grid of common emojis -->
+                <span class="emoji-item">😀</span><span class="emoji-item">😂</span><span class="emoji-item">🤣</span><span class="emoji-item">😊</span>
+                <span class="emoji-item">😍</span><span class="emoji-item">😎</span><span class="emoji-item">😜</span><span class="emoji-item">🤔</span>
+                <span class="emoji-item">👍</span><span class="emoji-item">❤️</span><span class="emoji-item">🔥</span><span class="emoji-item">👏</span>
+                <span class="emoji-item">🎉</span><span class="emoji-item">✨</span><span class="emoji-item">💡</span><span class="emoji-item">😢</span>
+                <span class="emoji-item">🙏</span><span class="emoji-item">💯</span><span class="emoji-item"> Sinhala </span>
+              </div>
+            </div>
+
+            <!-- Main Input Field (Transliterated or Normal) -->
+            <div class="input-container">
+              <div class="transliteration-badge-wrapper" id="singlishStatusWrapper">
+                <span class="badge" id="singlishStatusBadge">Singlish Mode</span>
+              </div>
+              <textarea id="messageInput" rows="1" placeholder="Type a message..."></textarea>
+              <!-- Real-time transliteration preview bubble (appears above input when typing) -->
+              <div class="sinhala-preview-bubble" id="sinhalaPreviewBubble"></div>
+            </div>
+
+            <!-- Singlish / English Toggle Switch -->
+            <button class="text-toggle-btn" id="toggleSinglishBtn" title="Toggle Sinhala / English Mode">
+              <span class="btn-lang-active">SI</span>
+              <span class="btn-lang-sep">/</span>
+              <span class="btn-lang-inactive">EN</span>
+            </button>
+
+            <!-- Attach Menu Wrapper -->
+            <div class="footer-btn-wrapper">
+              <button class="icon-btn attach-btn" id="attachBtn" title="Attachments">
+                <i class="fa-solid fa-paperclip"></i>
+              </button>
+              <!-- Dropdown Menu for Attachments -->
+              <div class="attach-menu" id="attachMenu">
+                <button class="attach-item" id="attachImageBtn">
+                  <i class="fa-solid fa-image" style="color: #00b0ff;"></i>
+                  <span>Image (Photo)</span>
+                  <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                </button>
+                <button class="attach-item" id="attachFileBtn">
+                  <i class="fa-solid fa-file-lines" style="color: #ff9100;"></i>
+                  <span>File (Document)</span>
+                  <input type="file" id="fileInput" style="display: none;">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Circular Action Buttons: Voice Record & Send -->
+          <div class="whatsapp-action-wrapper">
+            <button class="whatsapp-circle-btn hidden" id="sendMessageBtn" title="Send">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+            <button class="whatsapp-circle-btn" id="recordVoiceBtn" title="Record Voice Message">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+          </div>
+
+          <!-- Voice Recording Panel overlay (slides over the input bar when recording) -->
+          <div class="voice-recorder-panel hidden" id="voiceRecorderPanel">
+            <div class="record-status">
+              <span class="record-indicator"></span>
+              <span class="record-time" id="recordTime">00:00</span>
+            </div>
+            <div class="record-controls">
+              <button class="record-control-btn cancel" id="cancelRecordBtn">
+                <i class="fa-solid fa-trash"></i> Cancel
+              </button>
+              <div class="wave-visualizer" id="waveVisualizer">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <button class="record-control-btn send" id="stopAndSendRecordBtn">
+                <i class="fa-solid fa-paper-plane"></i> Send Voice
+              </button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- SETUP USER MODAL (WELCOME SCREEN) -->
+  <div class="modal-overlay" id="setupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Welcome to Messenger!</h2>
+        <p>Choose a nickname and an avatar to get started.</p>
+      </div>
+      
+      <div class="modal-body">
+        <label for="setupUsername">Your Nickname:</label>
+        <input type="text" id="setupUsername" placeholder="e.g. Kasun, Nimal..." maxlength="20">
+        
+        <label>Select Avatar:</label>
+        <div class="avatar-selector" id="avatarSelector">
+          <!-- 8 Pre-selected avatars generated as option cards -->
+          <div class="avatar-option active" data-avatar="avatar_1">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Felix&backgroundColor=b6e3f4" alt="Robot 1">
+          </div>
+          <div class="avatar-option" data-avatar="avatar_2">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Aneka&backgroundColor=d1c4e9" alt="Robot 2">
+          </div>
+          <div class="avatar-option" data-avatar="avatar_3">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Jack&backgroundColor=c8e6c9" alt="Robot 3">
+          </div>
+          <div class="avatar-option" data-avatar="avatar_4">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Milo&backgroundColor=ffecb3" alt="Robot 4">
+          </div>
+          <div class="avatar-option" data-avatar="avatar_5">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Oliver&backgroundColor=ffccbc" alt="Human 1">
+          </div>
+          <div class="avatar-option" data-avatar="avatar_6">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mia&backgroundColor=f8bbd0" alt="Human 2">
+          </div>
+          <div class="avatar-option" data-avatar="avatar_7">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sasha&backgroundColor=e0f7fa" alt="Human 3">
+          </div>
+          <div class="avatar-option" data-avatar="avatar_8">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Leo&backgroundColor=cfd8dc" alt="Human 4">
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="primary-btn" id="startChatBtn">Join Chat <i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NETWORK INFO MODAL -->
+  <div class="modal-overlay hidden" id="infoModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Network Connections Info</h2>
+        <button class="close-modal-btn" id="closeInfoModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>This application works completely offline. To connect other devices to this chat, follow these steps:</p>
+        
+        <div class="instructions-list">
+          <div class="step">
+            <div class="step-num">1</div>
+            <p>Connect your phone or other devices to the <strong>same Wi-Fi network (or mobile hotspot)</strong> hosting this server.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <p>Open a web browser (like Chrome, Safari, or Firefox) on the other device.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <p>Type the following URL in the address bar (or scan the QR Code below):</p>
+              <div class="ip-address-display center">
+                <code class="large-ip" id="infoHostIpUrl">http://192.168.1.100:3000</code>
+              </div>
+              <div class="qr-code-section">
+                <img id="qrCodeImg" src="" alt="QR Code to Connect">
+                <p class="qr-instruction">Scan this QR Code with your phone camera to join the chat instantly!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <blockquote>
+          <p class="warning-text">
+            <i class="fa-solid fa-circle-exclamation"></i> <strong>Note:</strong> To use Voice Notes, modern mobile browsers require microphone permissions. Since this runs on a local IP offline, you may need to open Chrome on your phone, go to <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>, enable it, and add the server URL above to allow mic access.
+          </p>
+        </blockquote>
+      </div>
+      <div class="modal-footer">
+        <button class="primary-btn" id="closeInfoModalBtn2">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sound effect elements for incoming messages (using native synth or small base64 sounds) -->
+  <audio id="notificationSound" preload="auto">
+    <!-- Inline audio generator or small beep via web audio is used if file is missing, but we provide a source placeholder -->
+    <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAAA" type="audio/wav">
+  </audio>
+
+  <!-- Load dependencies and app logic -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/singlish.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

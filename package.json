@@ -1,0 +1,26 @@
+{
+  "name": "offline-local-chat",
+  "version": "1.0.0",
+  "description": "Offline local Wi-Fi chat application with Sinhala support",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "chat",
+    "offline",
+    "wifi",
+    "local",
+    "p2p",
+    "sinhala"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.7.5",
+    "uuid": "^9.0.1"
+  }
+}
